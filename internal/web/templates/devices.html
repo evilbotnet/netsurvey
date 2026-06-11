@@ -1,0 +1,29 @@
+{{define "title"}}netsurvey — devices{{end}}
+{{define "content"}}
+<div class="page-title">device <b>inventory</b></div>
+
+<div class="toolbar">
+  <input type="text" name="q" placeholder="filter: name, ip, mac, vendor, tag…"
+         value="{{.Query}}" size="34" autofocus
+         hx-get="/devices/rows" hx-trigger="input changed delay:250ms, keyup[key=='Enter']"
+         hx-target="#device-rows" hx-include="#show-eph">
+  <label style="color:var(--text-faint); font-size:11px">
+    <input type="checkbox" id="show-eph" name="ephemeral" value="1" {{if .Ephemeral}}checked{{end}}
+           hx-get="/devices/rows" hx-target="#device-rows" hx-include="closest .toolbar">
+    show ephemeral (randomized MACs)
+  </label>
+  <span class="spacer"></span>
+  <span class="meta" style="color:var(--text-faint); font-size:11px" id="device-count">{{len .Devices}} devices</span>
+</div>
+
+<div class="panel">
+<table>
+  <thead><tr>
+    <th>Device</th><th>IP</th><th>MAC</th><th>Vendor</th><th>Type</th><th>SSH</th><th>Last seen</th><th>Tags</th>
+  </tr></thead>
+  <tbody id="device-rows">
+    {{template "device_rows" .Devices}}
+  </tbody>
+</table>
+</div>
+{{end}}

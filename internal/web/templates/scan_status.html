@@ -1,0 +1,22 @@
+{{define "scan_status"}}
+{{if .Running}}
+<div class="scanbar" id="scan-status" hx-get="/scan/status" hx-trigger="every 1.5s" hx-swap="outerHTML">
+  <span class="scanning">▶ scanning…</span>
+  {{range .Sources}}<span class="src">{{.Name}}:<b>
+    {{- if eq .State "done"}}{{.Count}}{{else}}{{.State}}{{end -}}
+  </b></span>{{end}}
+</div>
+{{else}}
+<div class="scanbar" id="scan-status">
+  {{if .ScanID}}
+    <span class="src">last scan <b>#{{.ScanID}}</b> {{.Result}}</span>
+    {{range .Sources}}<span class="src">{{.Name}}:<b>{{.Count}}</b></span>{{end}}
+  {{else}}
+    <span class="src">no scans this session</span>
+  {{end}}
+  <span class="spacer" style="flex:1"></span>
+  <button hx-post="/scan" hx-target="#scan-status" hx-swap="outerHTML">Scan now</button>
+  <button class="quiet" hx-post="/scan?full=1" hx-target="#scan-status" hx-swap="outerHTML">Full scan</button>
+</div>
+{{end}}
+{{end}}

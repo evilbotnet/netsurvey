@@ -1,0 +1,7 @@
+{{define "title"}}netsurvey — update run #{{.Run.ID}}{{end}}
+{{define "content"}}
+<div class="page-title"><a href="/updates">updates</a> / run <b>#{{.Run.ID}}</b>
+  {{if .Run.DryRun}}(dry-run){{else}}(apply){{end}}</div>
+
+{{template "update_run_body" .}}
+{{end}}

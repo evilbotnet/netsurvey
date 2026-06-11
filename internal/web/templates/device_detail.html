@@ -1,0 +1,213 @@
+{{define "title"}}netsurvey — {{.Device.EffectiveName}}{{end}}
+{{define "content"}}
+<div class="page-title"><a href="/devices">devices</a> / <b>#{{.Device.ID}}</b></div>
+
+<h1 class="devname"><span class="dot {{dotClass .Device.LastSeen}}"></span>{{.Device.EffectiveName}}</h1>
+<div class="devsub">
+  {{.Device.DiscVendor}}{{if .Device.DiscVendor}}<span class="sep">·</span>{{end}}
+  first seen {{age .Device.FirstSeen}}<span class="sep">·</span>last seen {{age .Device.LastSeen}}
+  {{if .Device.MergedInto}}<span class="sep">·</span>merged into #{{.Device.MergedInto}}{{end}}
+</div>
+
+<div class="detail-grid">
+<div>
+  <div class="panel reveal">
+    <h2>identity</h2>
+    <div class="kv">
+      <div>identity</div><div>{{.Device.IdentityKind}}</div>
+      <div>interfaces</div><div>
+        {{range .Device.Interfaces}}
+          <div><code class="inline">{{if .MAC}}{{.MAC}}{{else}}no MAC (provisional){{end}}</code>
+          {{if .IsRandomized}}<span class="pill">randomized</span>{{end}}
+          {{if .Vendor}}<span class="dim" style="font-size:11px"> {{.Vendor}}</span>{{end}}</div>
+        {{end}}
+      </div>
+      <div>IP history</div><div>{{range .Device.IPs}}<code class="inline" style="margin-right:6px">{{.}}</code>{{end}}</div>
+      {{if .Device.DiscHostname}}<div>hostname</div><div>{{.Device.DiscHostname}}</div>{{end}}
+      {{if .Device.DiscOS}}<div>OS</div><div>{{.Device.DiscOS}}</div>{{end}}
+      {{with effType .Device}}<div>type</div><div><span class="pill type">{{.}}</span></div>{{end}}
+    </div>
+  </div>
+
+  {{if .Services}}
+  <div class="panel reveal">
+    <h2>services <span class="count">// open ports</span></h2>
+    <table>
+      <thead><tr><th>Port</th><th>Service</th><th>Product</th><th>Source</th><th>Seen</th></tr></thead>
+      <tbody>
+      {{range .Services}}
+        <tr>
+          <td>{{.Port}}/{{.Proto}}</td>
+          <td class="dim">{{.Service}}</td>
+          <td class="dim">{{.Product}} {{.Version}}</td>
+          <td class="faint">{{.Source}}</td>
+          <td class="faint">{{age .LastSeen}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+
+  {{if .MDNS}}
+  <div class="panel reveal">
+    <h2>mdns <span class="count">// advertised services</span></h2>
+    <table><tbody>
+    {{range .MDNS}}
+      <tr><td>{{.ServiceType}}</td><td class="dim">{{.Instance}}</td><td class="faint">{{if .Port}}:{{.Port}}{{end}}</td></tr>
+    {{end}}
+    </tbody></table>
+  </div>
+  {{end}}
+
+  {{if .Device.SSHUser}}
+  <div class="panel reveal">
+    <h2>remote command <span class="count">// ssh as {{.Device.SSHUser}} · second-factor protected</span></h2>
+    {{if .SecretUnlocked}}
+    <div style="padding:12px 14px">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px">
+        {{range .ExecPresets}}
+        <button class="quiet" type="button"
+                hx-post="/devices/{{$.Device.ID}}/exec" hx-vals='{"command": {{.Cmd | json}}}'
+                hx-target="#exec-output" hx-swap="innerHTML"
+                hx-indicator="#exec-spin">{{.Label}}</button>
+        {{end}}
+      </div>
+      <form hx-post="/devices/{{.Device.ID}}/exec" hx-target="#exec-output" hx-swap="innerHTML" hx-indicator="#exec-spin">
+        <div style="display:flex; gap:8px">
+          <input type="text" name="command" placeholder="any command, e.g. docker logs --tail 50 pihole" style="flex:1" autocomplete="off">
+          <button type="submit">Run</button>
+        </div>
+      </form>
+      <span id="exec-spin" class="htmx-indicator scanning" style="font-size:11px">running…</span>
+      <div id="exec-output"></div>
+      {{if .RecentCommands}}
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer; color:var(--text-faint); font-size:11px">recent commands</summary>
+        <table style="margin-top:6px"><tbody>
+        {{range .RecentCommands}}
+          <tr>
+            <td>{{if eq .Status "ok"}}<span class="dot ok"></span>{{else if eq .Status "failed"}}<span class="dot warn"></span>{{else}}<span class="dot bad"></span>{{end}}<code class="inline">{{trunc .Command 48}}</code></td>
+            <td class="faint" style="text-align:right">{{.Status}} · {{age .StartedAt}}</td>
+          </tr>
+        {{end}}
+        </tbody></table>
+      </details>
+      {{end}}
+    </div>
+    {{else}}
+    <div class="empty" style="font-size:12px">
+      Running commands requires the secret store to be unlocked this session
+      (a second factor beyond your login). Unlock it in the Secrets panel →
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+
+  {{if .Facts}}
+  <div class="panel reveal">
+    <h2>host facts <span class="count">// via ssh, {{age .Facts.CollectedAt}}</span></h2>
+    <div class="kv">
+      <div>distro</div><div>{{.Facts.Distro}}</div>
+      <div>kernel</div><div>{{.Facts.Kernel}} {{.Facts.Arch}}</div>
+      <div>uptime</div><div>{{uptime .Facts.UptimeSeconds}}</div>
+      <div>packages</div><div>{{.Facts.PkgCount}} installed ({{.Facts.PkgManager}})</div>
+      <div>updates</div><div>
+        {{if .Facts.UpdatesPending}}<span style="color:var(--amber)">{{.Facts.UpdatesPending}} pending</span>{{else}}up to date{{end}}
+        {{if .Facts.RebootRequired}} · <span style="color:var(--red)">reboot required</span>{{end}}
+      </div>
+    </div>
+  </div>
+  {{end}}
+</div>
+
+<div>
+  <div class="panel reveal">
+    <h2>curated metadata</h2>
+    <form method="post" action="/devices/{{.Device.ID}}" class="formgrid">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label for="f-name">name</label>
+      <input id="f-name" type="text" name="name" value="{{.Device.Name}}" placeholder="{{.Device.DiscHostname}}">
+      <label for="f-category">category</label>
+      <select id="f-category" name="category">
+        {{$cat := .Device.Category}}
+        <option value="">(auto: {{.Device.DiscDevType}})</option>
+        {{range $c := categories}}<option value="{{$c}}" {{if eq $c $cat}}selected{{end}}>{{$c}}</option>{{end}}
+      </select>
+      <label for="f-location">location</label>
+      <input id="f-location" type="text" name="location" value="{{.Device.Location}}">
+      <label for="f-owner">owner</label>
+      <input id="f-owner" type="text" name="owner" value="{{.Device.Owner}}">
+      <label for="f-presence">presence</label>
+      <select id="f-presence" name="presence_mode">
+        {{$p := .Device.PresenceMode}}
+        {{range $m := presenceModes}}<option value="{{$m}}" {{if eq $m $p}}selected{{end}}>{{$m}}</option>{{end}}
+      </select>
+      <label for="f-tags">tags</label>
+      <input id="f-tags" type="text" name="tags" value="{{join .Device.Tags ", "}}" placeholder="comma, separated">
+      <label for="f-sshuser">ssh user</label>
+      <input id="f-sshuser" type="text" name="ssh_user" value="{{.Device.SSHUser}}">
+      <label for="f-sshport">ssh port</label>
+      <input id="f-sshport" type="number" name="ssh_port" value="{{.Device.SSHPort}}">
+      <label for="f-managed">updates</label>
+      <label style="text-transform:none; letter-spacing:0; color:var(--text-dim)">
+        <input id="f-managed" type="checkbox" name="update_managed" value="1" {{if .Device.UpdateManaged}}checked{{end}}>
+        managed by update runner
+      </label>
+      <label for="f-notes" style="align-self:start; padding-top:8px">notes</label>
+      <textarea id="f-notes" name="notes" rows="4">{{.Device.Notes}}</textarea>
+      <div class="actions">
+        <button type="submit">Save</button>
+        {{if .Saved}}<span class="saved-flash">saved ✓</span>{{end}}
+      </div>
+    </form>
+  </div>
+
+  <div class="panel reveal">
+    <h2>secrets <span class="count">// age-encrypted</span></h2>
+    {{if .SecretUnlocked}}
+      <table>
+        <tbody>
+        {{range .Secrets}}
+          <tr>
+            <td>{{.Label}}{{if .Username}} <span class="faint">({{.Username}})</span>{{end}}</td>
+            <td><span id="reveal-{{.ID}}"><button class="quiet" hx-get="/devices/{{$.Device.ID}}/secrets/{{.ID}}/reveal" hx-target="#reveal-{{.ID}}" hx-swap="innerHTML">reveal</button></span></td>
+            <td style="text-align:right">
+              <form method="post" action="/devices/{{$.Device.ID}}/secrets/{{.ID}}/delete" style="display:inline">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                <button class="danger" type="submit" onclick="return confirm('Delete secret {{.Label}}?')">×</button>
+              </form>
+            </td>
+          </tr>
+        {{else}}
+          <tr><td class="faint" style="padding:14px">no secrets stored for this device</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+      <form method="post" action="/devices/{{.Device.ID}}/secrets" class="formgrid" style="border-top:1px solid var(--line-soft)">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label for="s-label">label</label>
+        <input id="s-label" type="text" name="label" placeholder="web-ui-password" required>
+        <label for="s-user">username</label>
+        <input id="s-user" type="text" name="username" placeholder="admin (optional)">
+        <label for="s-val">secret</label>
+        <input id="s-val" type="password" name="value" required>
+        <div class="actions"><button type="submit">Add secret</button>
+          <button class="quiet" type="button" hx-post="/secrets/lock" hx-swap="none">lock store</button></div>
+      </form>
+    {{else}}
+      <form class="formgrid" hx-post="/secrets/unlock" hx-target="#unlock-msg" hx-swap="innerHTML">
+        <div class="full" style="padding:0 0 4px; color:var(--text-faint); font-size:11px; line-height:1.6">
+          Enter the store passphrase to view or add secrets. It's never
+          written to disk; the unlocked key clears after 15 minutes idle.
+          The first passphrase you use initializes the store.
+        </div>
+        <label for="s-pass">passphrase</label>
+        <input id="s-pass" type="password" name="passphrase" required>
+        <div class="actions"><button type="submit">Unlock</button> <span id="unlock-msg"></span></div>
+      </form>
+    {{end}}
+  </div>
+</div>
+</div>
+{{end}}

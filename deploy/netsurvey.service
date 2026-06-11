@@ -1,0 +1,40 @@
+# systemd unit for netsurvey. Install on an always-on Linux box (NUC,
+# ZimaBoard, a Pi). Copy the binary to /usr/local/bin/netsurvey.
+#
+#   sudo cp dist/netsurvey-linux-amd64 /usr/local/bin/netsurvey
+#   sudo useradd --system --home /var/lib/netsurvey --create-home netsurvey
+#   sudo cp deploy/netsurvey.service /etc/systemd/system/
+#   sudo systemctl enable --now netsurvey
+#
+# Then browse to http://<host>:8472 and set a password on first visit.
+# To expose on the LAN, the password must be set first (the binary refuses
+# a non-localhost bind otherwise) — start once on 127.0.0.1, set it, then
+# switch --listen to 0.0.0.0:8472.
+
+[Unit]
+Description=netsurvey home-lab inventory
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=netsurvey
+Group=netsurvey
+Environment=NETSURVEY_DATA_DIR=/var/lib/netsurvey
+ExecStart=/usr/local/bin/netsurvey serve --listen 0.0.0.0:8472 --scan-interval 30m
+Restart=on-failure
+RestartSec=5
+
+# Hardening.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/netsurvey
+PrivateTmp=true
+
+# Unprivileged ICMP for the ping sweep (Linux ping_group_range).
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target

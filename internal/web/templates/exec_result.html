@@ -1,0 +1,13 @@
+{{define "exec_result"}}
+{{if .Command}}
+<div style="margin-top:10px">
+  <div style="font-size:11px; color:var(--text-faint); margin-bottom:4px">
+    {{if eq .Status "ok"}}<span class="dot ok"></span>{{else if eq .Status "failed"}}<span class="dot warn"></span>{{else}}<span class="dot bad"></span>{{end}}
+    <code class="inline">{{.Command}}</code> <span style="margin-left:6px">[{{.Status}}]</span>
+  </div>
+  <pre style="margin:0; padding:10px 12px; font-size:12px; color:var(--text-dim); white-space:pre-wrap; max-height:340px; overflow:auto; background:var(--ink); border:1px solid var(--line)">{{if .Output}}{{.Output}}{{else}}(no output){{end}}</pre>
+</div>
+{{else if .Output}}
+<div style="margin-top:10px; color:var(--red); font-size:11px">{{.Output}}</div>
+{{end}}
+{{end}}

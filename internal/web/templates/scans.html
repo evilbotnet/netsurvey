@@ -1,0 +1,24 @@
+{{define "title"}}netsurvey — scans{{end}}
+{{define "content"}}
+<div class="page-title">scan <b>history</b></div>
+
+<div class="panel reveal">
+<table>
+  <thead><tr><th>#</th><th>Kind</th><th>Status</th><th>Started</th><th>Duration</th><th>Summary</th></tr></thead>
+  <tbody>
+  {{range .Scans}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td class="dim">{{.Kind}}</td>
+      <td>{{if eq .Status "done"}}<span class="dot ok"></span>{{else if eq .Status "partial"}}<span class="dot warn"></span>{{else if eq .Status "running"}}<span class="dot ok"></span>{{else}}<span class="dot bad"></span>{{end}}{{.Status}}</td>
+      <td class="dim">{{.StartedAt.Format "2006-01-02 15:04:05"}}</td>
+      <td class="faint">{{if .FinishedAt.IsZero}}—{{else}}{{duration .StartedAt .FinishedAt}}{{end}}</td>
+      <td class="faint" style="white-space:normal; max-width:480px">{{summarize .Summary}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="6" class="faint" style="padding:18px 14px">no scans yet</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}

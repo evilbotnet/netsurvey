@@ -1,0 +1,25 @@
+# Example netsurvey config file.
+#
+# This file is OPTIONAL. netsurvey works entirely without it — the web UI
+# (Settings → UniFi) stores the same values in the database instead.
+#
+# Use it only for headless/unattended setups where scheduled scans need the
+# UniFi API key but no one is around to unlock the secret store.
+#
+# Copy to your data dir (default ~/.local/share/netsurvey/config.toml) and
+# chmod 600. It is git-ignored so it never gets committed.
+#
+#   cp config.toml.example ~/.local/share/netsurvey/config.toml
+#   chmod 600 ~/.local/share/netsurvey/config.toml
+
+[unifi]
+# Dream Router address (self-signed TLS is handled automatically).
+base_url = "https://192.168.1.1"
+
+# Local API key — create one in the UniFi Network app under
+# Settings → Control Plane → Integrations → API Keys.
+# DO NOT commit a real key. Keep this file out of version control.
+api_key = "REPLACE_WITH_YOUR_UNIFI_API_KEY"
+
+# Site name (single-site UDRs use "default").
+site = "default"

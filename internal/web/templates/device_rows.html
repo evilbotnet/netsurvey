@@ -1,0 +1,16 @@
+{{define "device_rows"}}
+{{range .}}
+<tr>
+  <td><span class="dot {{dotClass .LastSeen}}"></span><a href="/devices/{{.ID}}">{{.EffectiveName}}</a></td>
+  <td class="dim">{{firstIP .}}</td>
+  <td class="mac">{{firstMAC .}}</td>
+  <td class="dim">{{trunc .DiscVendor 26}}</td>
+  <td>{{with effType .}}<span class="pill type">{{.}}</span>{{end}}</td>
+  <td class="faint">{{if .SSHUser}}✓ {{.SSHUser}}{{end}}</td>
+  <td class="faint">{{age .LastSeen}}</td>
+  <td>{{range .Tags}}<span class="tag">{{.}}</span>{{end}}</td>
+</tr>
+{{else}}
+<tr><td colspan="8" class="faint" style="padding:18px 14px">no devices match</td></tr>
+{{end}}
+{{end}}

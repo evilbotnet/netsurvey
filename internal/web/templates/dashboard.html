@@ -1,0 +1,67 @@
+{{define "title"}}netsurvey — dashboard{{end}}
+{{define "content"}}
+<div class="page-title">network <b>overview</b></div>
+
+<div class="stats">
+  <div class="stat reveal"><div class="num">{{.Stats.Total}}</div><div class="label">devices</div></div>
+  <div class="stat reveal"><div class="num">{{.Stats.Online}}</div><div class="label">seen &lt; 1h</div></div>
+  <div class="stat reveal {{if .Stats.New}}warn{{end}}"><div class="num">{{.Stats.New}}</div><div class="label">new &lt; 7d</div></div>
+  <div class="stat reveal {{if .Stats.Stale}}bad{{end}}"><div class="num">{{.Stats.Stale}}</div><div class="label">always-on, missing</div></div>
+  <div class="stat reveal {{if .Stats.UpdatesPending}}warn{{end}}"><div class="num">{{.Stats.UpdatesPending}}</div><div class="label">updates pending</div></div>
+</div>
+
+<div class="panel reveal">
+  <h2>scanner</h2>
+  <div style="padding: 12px 14px" id="scan-status"
+       {{if .ScanStatus.Running}}hx-get="/scan/status" hx-trigger="every 1.5s" hx-swap="outerHTML"{{end}}>
+    {{template "scan_status" .ScanStatus}}
+  </div>
+</div>
+
+{{if .StaleDevices}}
+<div class="panel reveal">
+  <h2>needs attention <span class="count">// always-on devices not seen in 24h</span></h2>
+  <table><tbody>
+  {{range .StaleDevices}}
+    <tr>
+      <td><span class="dot bad"></span><a href="/devices/{{.ID}}">{{.EffectiveName}}</a></td>
+      <td class="dim">{{firstIP .}}</td>
+      <td class="faint">last seen {{age .LastSeen}}</td>
+    </tr>
+  {{end}}
+  </tbody></table>
+</div>
+{{end}}
+
+{{if .PendingDevices}}
+<div class="panel reveal">
+  <h2>updates pending</h2>
+  <table><tbody>
+  {{range .PendingDevices}}
+    <tr>
+      <td><span class="dot warn"></span><a href="/devices/{{.Device.ID}}">{{.Device.EffectiveName}}</a></td>
+      <td class="dim">{{.Facts.Distro}}</td>
+      <td class="dim">{{.Facts.UpdatesPending}} packages{{if .Facts.RebootRequired}} · reboot required{{end}}</td>
+      <td class="faint">checked {{age .Facts.CollectedAt}}</td>
+    </tr>
+  {{end}}
+  </tbody></table>
+</div>
+{{end}}
+
+{{if .NewDevices}}
+<div class="panel reveal">
+  <h2>new on the network <span class="count">// first seen within 7 days</span></h2>
+  <table><tbody>
+  {{range .NewDevices}}
+    <tr>
+      <td><span class="dot {{dotClass .LastSeen}}"></span><a href="/devices/{{.ID}}">{{.EffectiveName}}</a></td>
+      <td class="dim">{{firstIP .}}</td>
+      <td class="dim">{{.DiscVendor}}</td>
+      <td class="faint">first seen {{age .FirstSeen}}</td>
+    </tr>
+  {{end}}
+  </tbody></table>
+</div>
+{{end}}
+{{end}}

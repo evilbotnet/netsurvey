@@ -1,0 +1,14 @@
+{{define "update_run_body"}}
+<div id="run-body"
+     {{if .Active}}hx-get="/updates/runs/{{.Run.ID}}/body" hx-trigger="every 2s" hx-swap="outerHTML"{{end}}>
+{{range .Hosts}}
+<div class="panel">
+  <h2>
+    {{if eq .Status "ok"}}<span class="dot ok"></span>{{else if eq .Status "failed"}}<span class="dot bad"></span>{{else if eq .Status "running"}}<span class="dot warn"></span>{{else}}<span class="dot"></span>{{end}}
+    {{.DeviceName}} <span class="count">// {{.Status}}{{if .ExitCode}} (exit {{.ExitCode}}){{end}}</span>
+  </h2>
+  <pre style="margin:0; padding:12px 14px; font-size:12px; color:var(--text-dim); white-space:pre-wrap; max-height:420px; overflow:auto; background:var(--ink)">{{if .Log}}{{.Log}}{{else}}waiting…{{end}}</pre>
+</div>
+{{end}}
+</div>
+{{end}}

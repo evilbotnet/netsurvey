@@ -1,0 +1,62 @@
+{{define "title"}}netsurvey — updates{{end}}
+{{define "content"}}
+<div class="page-title">update <b>runner</b></div>
+
+<div class="panel reveal">
+  <h2>managed hosts <span class="count">// update_managed + ssh enrolled</span></h2>
+  {{if .Managed}}
+  <form hx-post="/updates/run" hx-target="#run-result" hx-swap="innerHTML">
+    <table>
+      <thead><tr><th style="width:30px"></th><th>Host</th><th>IP</th><th>User</th><th>Pkg mgr</th><th>Pending</th></tr></thead>
+      <tbody>
+      {{range .Managed}}
+        <tr>
+          <td><input type="checkbox" name="device" value="{{.Device.ID}}" checked></td>
+          <td><a href="/devices/{{.Device.ID}}">{{.Device.Name}}</a></td>
+          <td class="dim">{{.Device.IP}}</td>
+          <td class="faint">{{.Device.SSHUser}}</td>
+          <td class="dim">{{if .Device.PkgManager}}{{.Device.PkgManager}}{{else}}<span class="faint">unknown — scan first</span>{{end}}</td>
+          <td>{{if .Pending}}<span style="color:var(--amber)">{{.Pending}}</span>{{else}}<span class="faint">—</span>{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+    <div class="toolbar" style="padding:12px 14px; margin:0">
+      <button type="submit" name="mode" value="dry">Dry run (safe)</button>
+      <button type="submit" class="danger" name="mode" value="apply"
+              hx-confirm="Apply OS package upgrades to the selected hosts now?">Apply upgrades</button>
+      <span id="run-result" class="meta" style="font-size:11px"></span>
+    </div>
+  </form>
+  {{else}}
+  <div class="empty">
+    No managed hosts yet. To enroll one:
+    <ol style="margin:8px 0 0; padding-left:20px; line-height:1.8">
+      <li><code class="inline">netsurvey bootstrap pi@&lt;ip&gt; --install-sudoers</code></li>
+      <li>Run a scan so SSH facts populate the package manager.</li>
+      <li>The host appears here automatically.</li>
+    </ol>
+  </div>
+  {{end}}
+</div>
+
+{{if .Runs}}
+<div class="panel reveal">
+  <h2>recent runs</h2>
+  <table>
+    <thead><tr><th>#</th><th>Mode</th><th>Started</th><th>By</th><th></th></tr></thead>
+    <tbody>
+    {{range .Runs}}
+      <tr>
+        <td>{{.ID}}</td>
+        <td class="dim">{{if .DryRun}}dry-run{{else}}apply{{end}}</td>
+        <td class="dim">{{.StartedAt.Format "2006-01-02 15:04"}}</td>
+        <td class="faint">{{.InitiatedBy}}</td>
+        <td><a href="/updates/runs/{{.ID}}">view log →</a></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
+{{end}}

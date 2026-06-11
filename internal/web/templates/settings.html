@@ -1,0 +1,52 @@
+{{define "title"}}netsurvey — settings{{end}}
+{{define "content"}}
+<div class="page-title">settings</div>
+
+<div class="detail-grid">
+<div>
+  <div class="panel reveal">
+    <h2>unifi dream router</h2>
+    <form class="formgrid" hx-post="/settings/unifi" hx-target="#unifi-result" hx-swap="innerHTML">
+      <label for="u-url">router</label>
+      <input id="u-url" type="text" name="base_url" value="{{.UniFi.BaseURL}}" placeholder="https://192.168.1.1">
+      <label for="u-key">api key</label>
+      <input id="u-key" type="password" name="api_key" value="{{if .UniFi.HasKey}}••••••••••••{{end}}" placeholder="paste key from UniFi">
+      <label for="u-site">site</label>
+      <input id="u-site" type="text" name="site" value="{{.UniFi.Site}}" placeholder="default">
+      <div class="actions">
+        <button type="submit" hx-post="/settings/unifi?test=1" hx-target="#unifi-result">Test &amp; save</button>
+        <span id="unifi-result" class="meta" style="font-size:11px">{{if .UniFi.HasKey}}<span style="color:var(--signal)">configured</span>{{end}}</span>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel reveal">
+    <h2>scanning</h2>
+    <div class="kv">
+      <div>subnets</div><div>{{.Subnets}}</div>
+      <div>nmap</div><div>{{if .NmapAvailable}}<span style="color:var(--signal)">available</span> — port/service detection on full scans{{else}}<span style="color:var(--amber)">not found on PATH</span> — install nmap for port/service detection{{end}}</div>
+      <div>listen</div><div><code class="inline">{{.Listen}}</code></div>
+    </div>
+  </div>
+</div>
+
+<div>
+  <div class="panel reveal">
+    <h2>how to create a unifi api key</h2>
+    <ol style="margin:0; padding:14px 14px 16px 32px; color:var(--text-dim); line-height:1.9; font-size:12px">
+      <li>Open <code class="inline">https://192.168.1.1</code> and log in as an admin.</li>
+      <li>Go to <b>Settings → Control Plane → Integrations</b> (older firmware: <b>Settings → Integrations</b>).</li>
+      <li>Under <b>API Keys</b>, click <b>Create API Key</b>.</li>
+      <li>Name it <code class="inline">netsurvey</code> and copy the key — it is shown only once.</li>
+      <li>Paste it on the left along with the router address, then <b>Test &amp; save</b>.</li>
+    </ol>
+    <div class="empty" style="border-top:1px solid var(--line-soft); font-size:11px">
+      The same key reads the live client list (Integration API) and the
+      all-known-clients list (legacy API), which backfills devices that are
+      powered off or asleep during a scan — UniFi remembers them even when
+      they don't answer a ping.
+    </div>
+  </div>
+</div>
+</div>
+{{end}}

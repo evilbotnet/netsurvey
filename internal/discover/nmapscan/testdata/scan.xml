@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sT -sV -oX - 192.168.1.1 192.168.1.50 192.168.1.99" start="1765500000" version="7.98">
+<host starttime="1765500001" endtime="1765500040"><status state="up" reason="syn-ack"/>
+<address addr="192.168.1.1" addrtype="ipv4"/>
+<hostnames><hostname name="udr.lan" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="9.6" ostype="Linux" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack"/><service name="http" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack"/><service name="https" product="nginx" ostype="Linux" method="probed" conf="10"/></port>
+<port protocol="tcp" portid="8443"><state state="closed" reason="conn-refused"/><service name="https-alt" method="table" conf="3"/></port>
+</ports>
+</host>
+<host starttime="1765500001" endtime="1765500041"><status state="up" reason="syn-ack"/>
+<address addr="192.168.1.50" addrtype="ipv4"/>
+<address addr="B8:27:EB:AA:BB:CC" addrtype="mac" vendor="Raspberry Pi Trading"/>
+<hostnames><hostname name="pi5.lan" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack"/><service name="ssh" product="OpenSSH" version="9.2p1 Debian" ostype="Linux" method="probed" conf="10"/></port>
+</ports>
+<os><osmatch name="Linux 5.15 - 6.8" accuracy="96" line="12345"/></os>
+</host>
+<host starttime="1765500001" endtime="1765500042"><status state="down" reason="no-response"/>
+<address addr="192.168.1.99" addrtype="ipv4"/>
+</host>
+<runstats><finished time="1765500042" timestr="now" elapsed="42"/><hosts up="2" down="1" total="3"/></runstats>
+</nmaprun>

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "netsurvey",
+      "runtimeExecutable": "./netsurvey",
+      "runtimeArgs": ["serve", "--scan-interval", "0", "--listen", "127.0.0.1:8473"],
+      "port": 8473,
+      "env": { "NETSURVEY_DATA_DIR": "./.devdata" }
+    }
+  ]
+}

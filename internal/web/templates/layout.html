@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}netsurvey{{end}}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/htmx.min.js" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{.CSRF}}"}'>
+<header>
+  <span class="wordmark"><a href="/">net<span class="tld">survey</span></a><span class="cursor"></span></span>
+  <nav>
+    <a href="/" {{if eq .Active "dashboard"}}class="active"{{end}}>Dashboard</a>
+    <a href="/devices" {{if eq .Active "devices"}}class="active"{{end}}>Devices</a>
+    <a href="/scans" {{if eq .Active "scans"}}class="active"{{end}}>Scans</a>
+    <a href="/updates" {{if eq .Active "updates"}}class="active"{{end}}>Updates</a>
+    <a href="/settings" {{if eq .Active "settings"}}class="active"{{end}}>Settings</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="meta">{{.Subnets}}</span>
+  {{if .CSRF}}<a href="/logout" class="meta" style="margin-left:16px">logout</a>{{end}}
+</header>
+<main>
+{{block "content" .}}{{end}}
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# ── Build artifacts ─────────────────────────────────────────────
+/netsurvey
+/netsurvey.exe
+/dist/
+
+# ── Your network data & credentials — NEVER commit ──────────────
+# These normally live in ~/.local/share/netsurvey (outside this repo).
+# The rules below are defense-in-depth in case a data dir is ever
+# created inside the repo (e.g. `netsurvey serve --data-dir .`).
+
+# SQLite inventory: MACs, IPs, hostnames, UI password hash,
+# UniFi API key (settings table), encrypted secrets blob.
+*.db
+*.db-wal
+*.db-shm
+
+# Managed SSH key (can log into every enrolled host) + host fingerprints
+homelab_ops_ed25519
+homelab_ops_ed25519.pub
+known_hosts
+
+# Config file — may contain the UniFi API key (kept 0600)
+config.toml
+
+# Any in-repo data directory people might create
+/data/
+/.netsurvey/
+/.devdata/
+
+# age key material / any stray secrets
+*.age
+*.key
+*.pem
+
+# ── OS / editor junk ────────────────────────────────────────────
+.DS_Store
+*.swp
+*~
+
+# NOTE: internal/oui/data/oui.txt.gz is intentionally tracked — the
+# build embeds it. Public Wireshark vendor data, not sensitive.

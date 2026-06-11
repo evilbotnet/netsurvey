@@ -1,0 +1,26 @@
+{{define "title"}}netsurvey — {{if .Setup}}setup{{else}}login{{end}}{{end}}
+{{define "content"}}
+<div style="max-width:380px; margin:8vh auto 0">
+  <div class="panel reveal">
+    <h2>{{if .Setup}}set a ui password{{else}}sign in{{end}}</h2>
+    <form method="post" action="/login" class="formgrid">
+      {{if .Setup}}
+      <div class="full" style="padding:0 0 4px; color:var(--text-faint); font-size:11px; line-height:1.6">
+        First run. Choose a password — it gates the inventory and the
+        SSH/update controls. Stored as an argon2id hash.
+      </div>
+      {{end}}
+      <label for="pw">password</label>
+      <input id="pw" type="password" name="password" autofocus required>
+      {{if .Setup}}
+      <label for="confirm">confirm</label>
+      <input id="confirm" type="password" name="confirm" required>
+      {{end}}
+      <div class="actions">
+        <button type="submit">{{if .Setup}}Set password{{else}}Sign in{{end}}</button>
+        {{if .Error}}<span style="color:var(--red); font-size:11px">{{.Error}}</span>{{end}}
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}
